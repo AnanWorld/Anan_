@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Anan</title>
+<meta name="description" content="Anan — growth, end to end. I run growth for studios and operators stuck inside their own business. From Kashmir." />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23000000'/><text x='13' y='17' font-family='Arial' font-weight='800' font-size='22' fill='%23E1E0CC' text-anchor='middle' dominant-baseline='central'>A</text><text x='24' y='10' font-size='12' fill='%23C15F3C' text-anchor='middle' dominant-baseline='central'>*</text></svg>" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet" />
+<style>
+/* ============================================================
+   ANAN — shared design system
+   Almarai operates. Instrument Serif italic confides.
+   Black dominates. Cream is the voice. Terracotta is the spice.
+   ============================================================ */
+
+:root {
+  --black: #000000;
+  --cream: #E1E0CC;
+  --structural: #DEDBC8;
+  --terracotta: #C15F3C;
+  /* the one warm signal. swappable: every accent element reads from --accent.
+     default is terracotta; the Tweaks switcher overrides it live. */
+  --accent: #C15F3C;
+  --ink-under: rgba(225, 224, 204, 0.26); /* underneath / unread */
+  --ink-soft:  rgba(225, 224, 204, 0.46); /* secondary */
+  --hair: rgba(225, 224, 204, 0.13);       /* hairline rules */
+  --margin: clamp(1.5rem, 6vw, 9rem);
+  --rhythm: clamp(8rem, 12vw, 16rem);
+  --ease: cubic-bezier(.16, 1, .3, 1);
+  /* heavier reveal curve: more inertia, weight settling at the end of the curve */
+  --ease-rev: cubic-bezier(.19, 1, .22, 1);
+  --motion-scale: 1;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  background: var(--black);
+  color: var(--cream);
+  font-family: 'Almarai', sans-serif;
+  font-weight: 400;
+  line-height: 1.55;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection { background: var(--accent); color: #000; }
+
+.serif {
+  font-family: 'Instrument Serif', serif;
+  font-style: italic;
+  font-weight: 400;
+}
+
+/* ---------- noise grain, always on, barely seen ---------- */
+.noise-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  pointer-events: none;
+  opacity: 0.045;
+  mix-blend-mode: screen;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* a slow warm vignette breathing under the black — depth, no gray boxes.
+   over-sized (negative inset) so the motion drift never reveals a black edge.
+   the top glow follows --accent so a cold accent gets a cool ambience.
+   transform is driven by JS (parallax + slow autonomous drift);
+   opacity breathes on its own so the black is alive, never flat. */
+.ambience {
+  position: fixed;
+  inset: -14%;
+  z-index: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  background:
+    radial-gradient(120% 90% at 85% -8%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 55%),
+    radial-gradient(90% 70% at 8% 108%, rgba(225, 224, 204, 0.035), transparent 60%);
+  animation: ambience-breathe 26s ease-in-out infinite alternate;
+}
+@keyframes ambience-breathe {
+  from { opacity: 0.78; }
+  to   { opacity: 1; }
+}
+:root[data-motion="off"] .ambience { animation: none; opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .ambience { animation: none; opacity: 1; }
+}
+
+main { position: relative; z-index: 1; }
+
+section { padding-inline: var(--margin); }
+
+.label {
+  font-size: 0.8125rem;
+  font-weight: 300;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+/* ---------- cross-page nav links ---------- */
+.navlink {
+  font-size: 0.8125rem;
+  font-weight: 300;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  text-decoration: none;
+  transition: color .5s var(--ease);
+}
+.navlink:hover { color: var(--cream); }
+.navlink .arrow { display: inline-block; transition: transform .5s var(--ease); }
+.navlink:hover .arrow { transform: translateX(3px); }
+
+/* ====================================================================
+   REVEAL SYSTEM (shared)
+   ==================================================================== */
+.fade-up { opacity: 0; transform: translateY(16px); }
+.play .fade-up {
+  animation: fadeUp calc(1.15s * var(--motion-scale)) var(--ease-rev) forwards;
+  animation-delay: var(--d, 0.5s);
+}
+@keyframes fadeUp { to { opacity: 1; transform: none; } }
+
+.rise { display: block; transform: translateY(115%); }
+.rise--inline { display: inline-block; transform: translateY(115%); }
+.play .rise { animation: rise calc(1.4s * var(--motion-scale)) var(--ease-rev) forwards; }
+@keyframes rise { to { transform: translateY(0); } }
+
+.enter { opacity: 0; transform: translateY(20px); transition: opacity 1.3s var(--ease-rev), transform 1.3s var(--ease-rev); }
+.enter.in { opacity: 1; transform: none; }
+
+/* hard-settle: guarantees the resting (visible) state even if the animation
+   clock never advances (offscreen/background frames freeze CSS animations) */
+.settled .rise, .settled .rise--inline { transform: none !important; }
+.settled .fade-up { opacity: 1 !important; transform: none !important; }
+.settled .enter { opacity: 1 !important; transform: none !important; }
+
+/* ====================================================================
+   CTA pill, liquid glass (jewelry, not wallpaper)
+   ==================================================================== */
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.95rem 1.5rem 0.95rem 1.6rem;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.005em;
+  color: var(--cream);
+  text-decoration: none;
+  white-space: nowrap;
+  background: linear-gradient(180deg, rgba(225,224,204,0.10), rgba(225,224,204,0.03));
+  border: 1px solid rgba(225, 224, 204, 0.16);
+  backdrop-filter: blur(14px) saturate(1.1);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  box-shadow: inset 0 1px 0 rgba(225,224,204,0.16);
+  /* transform is left out of the transition on purpose: the magnetic pull is
+     driven per-frame by JS and a CSS transition here would make it lag. */
+  transition: border-color .6s var(--ease), color .6s var(--ease), background .6s var(--ease);
+  will-change: transform;
+}
+.cta__arrow { transition: transform .6s var(--ease); }
+.cta:hover {
+  border-color: rgba(225, 224, 204, 0.36);
+  background: linear-gradient(180deg, rgba(225,224,204,0.14), rgba(225,224,204,0.05));
+}
+.cta:hover .cta__arrow { transform: translateX(4px); }
+
+.scrollcue {
+  font-size: 0.8125rem;
+  font-weight: 300;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-under);
+  align-self: flex-end;
+}
+
+/* ====================================================================
+   SCROLL-OPACITY READING BLOCKS — "paying attention brightens the page"
+   ==================================================================== */
+.read {
+  font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: -0.005em;
+  max-width: 22ch;
+}
+.read .w {
+  color: var(--ink-under);
+  transition: color .12s linear;
+  will-change: color;
+}
+.read .serif { color: inherit; }
+
+/* ====================================================================
+   MOVEMENTS / OWNERSHIP ROWS (shared by HOME three-movements + WORK what-I-own)
+   ==================================================================== */
+.movements { padding-block: var(--rhythm); }
+.movements > .label { margin-bottom: clamp(3rem, 7vh, 5rem); }
+
+.movement {
+  display: grid;
+  grid-template-columns: clamp(3rem, 6vw, 7rem) minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  align-items: baseline;
+  padding-block: clamp(2.5rem, 5vw, 4rem);
+  border-top: 1px solid var(--hair);
+}
+.movement:last-child { border-bottom: 1px solid var(--hair); }
+
+.movement__num {
+  font-size: 0.8125rem;
+  font-weight: 300;
+  letter-spacing: 0.08em;
+  color: var(--ink-under);
+  padding-top: 0.5rem;
+}
+.movement__title {
+  font-size: clamp(1.9rem, 3.6vw, 3.1rem);
+  font-weight: 700;
+  line-height: 1.0;
+  letter-spacing: -0.03em;
+}
+.movement__title .serif { font-weight: 400; letter-spacing: 0; }
+
+.movement__body {
+  font-size: 1.0625rem;
+  font-weight: 300;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  max-width: 46ch;
+}
+.movement__body strong { color: var(--cream); font-weight: 400; }
+.movement__owns {
+  margin-top: 1.6rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.owns__item {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  color: var(--ink-soft);
+  padding: 0.4rem 0.8rem;
+  border: 1px solid rgba(225, 224, 204, 0.14);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* ====================================================================
+   SAY HELLO (shared CTA section)
+   ==================================================================== */
+.hello {
+  padding-block: var(--rhythm);
+  min-height: 92svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.hello__head {
+  font-size: clamp(1.75rem, 3.5vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  max-width: 18ch;
+}
+.hello__head .serif { font-weight: 400; letter-spacing: 0; }
+
+.hello__email {
+  display: inline-block;
+  margin: clamp(2.5rem, 6vh, 4.5rem) 0 clamp(2.5rem, 5vh, 3.5rem);
+  font-family: 'Instrument Serif', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(2.6rem, 9vw, 8rem);
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  color: var(--cream);
+  text-decoration: none;
+  position: relative;
+}
+.hello__email::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 100%;
+  bottom: 0.08em;
+  height: 2px;
+  background: var(--cream);
+  transition: right .7s var(--ease);
+}
+.hello__email:hover::after { right: 0; }
+
+.hello__lines {
+  display: grid;
+  gap: clamp(1.5rem, 4vw, 3rem);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  max-width: 1100px;
+}
+.hello__op {
+  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+  font-weight: 300;
+  line-height: 1.55;
+  color: var(--cream);
+  max-width: 34ch;
+}
+.hello__trust {
+  font-size: 1.0625rem;
+  font-weight: 300;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  max-width: 34ch;
+  display: flex;
+  gap: 0.7rem;
+  align-items: baseline;
+}
+.live-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--accent);
+  flex: none;
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 50%, transparent);
+}
+.pulse .live-dot { animation: pulse calc(2.6s * var(--motion-scale)) ease-out infinite; }
+@keyframes pulse {
+  0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); }
+  70%  { box-shadow: 0 0 0 9px color-mix(in srgb, var(--accent) 0%, transparent); }
+  100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent); }
+}
+
+footer {
+  padding: clamp(3rem, 8vh, 6rem) var(--margin) clamp(2rem, 5vh, 3rem);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem 2rem;
+  flex-wrap: wrap;
+  border-top: 1px solid rgba(225, 224, 204, 0.1);
+}
+footer .label { color: var(--ink-under); }
+footer .navlink { color: var(--ink-under); }
+footer .navlink:hover { color: var(--cream); }
+
+/* ====================================================================
+   MOTION OFF  +  REDUCED MOTION
+   ==================================================================== */
+:root[data-motion="off"] .rise,
+:root[data-motion="off"] .rise--inline { transform: none; animation: none; }
+:root[data-motion="off"] .fade-up { opacity: 1; transform: none; animation: none; }
+:root[data-motion="off"] .enter { opacity: 1; transform: none; transition: none; }
+:root[data-motion="off"] .pulse .live-dot { animation: none; }
+:root[data-motion="off"] .read .w { color: var(--cream) !important; }
+:root[data-motion="off"] .marquee__track { animation: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rise, .rise--inline { transform: none; }
+  .play .rise { animation: rmFade calc(0.8s * var(--motion-scale)) var(--ease) forwards; }
+  .play .fade-up { animation: rmFade calc(0.8s * var(--motion-scale)) var(--ease) forwards; }
+  @keyframes rmFade { from { opacity: 0; } to { opacity: 1; } }
+  .pulse .live-dot { animation: none; }
+  .marquee__track { animation: none !important; }
+}
+
+/* ====================================================================
+   SHARED RESPONSIVE
+   ==================================================================== */
+@media (max-width: 860px) {
+  .movement { grid-template-columns: 1fr; gap: 1rem; }
+  .movement__num { padding-top: 0; }
+}
+
+</style>
+<style>
+  /* ---------------- HOME-specific ---------------- */
+
+  /* never-blank safety (inlined so it's immune to stylesheet caching) */
+  .settled .rise, .settled .rise--inline { transform: none !important; }
+  .settled .fade-up { opacity: 1 !important; transform: none !important; }
+  .settled .enter { opacity: 1 !important; transform: none !important; }
+
+  /* ============================ HERO ============================ */
+  .hero {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: clamp(4rem, 10vh, 9rem) clamp(3rem, 7vh, 6rem);
+    position: relative;
+  }
+  .hero__topbar {
+    position: absolute;
+    top: clamp(1.6rem, 4vh, 3rem);
+    left: var(--margin);
+    right: var(--margin);
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+  }
+  .hero__wordmark { flex: 1; display: flex; align-items: flex-end; }
+
+  .wordmark {
+    font-weight: 800;
+    font-size: clamp(4.5rem, 26vw, 21rem);
+    line-height: 0.9;
+    letter-spacing: -0.045em;
+    white-space: nowrap;
+    width: max-content;
+    max-width: 100%;
+    margin-left: -0.03em; /* optical left-align */
+    color: var(--cream);
+  }
+  .wordmark .star {
+    color: var(--accent);
+    font-weight: 400;
+    vertical-align: super;        /* a true footnote mark: quiet, almost missed */
+    font-size: 0.26em;
+    letter-spacing: 0;
+    margin-left: 0.08em;
+    display: inline-block;
+  }
+  /* masked rise: clip the bottom (where text rises from) but pad top/right so the asterisk is never clipped */
+  .mask { overflow: hidden; display: block; width: max-content; padding: 0.6em 0.5em 0 0; margin: -0.6em -0.5em 0 0; }
+
+  .hero__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: clamp(1.5rem, 4vw, 4rem);
+    margin-top: clamp(2.5rem, 6vh, 5rem);
+    max-width: 1500px;
+  }
+  .hero__line {
+    font-size: clamp(1.0625rem, 1.5vw, 1.3rem);
+    font-weight: 300;
+    line-height: 1.5;
+    max-width: 40ch;
+    color: var(--ink-soft);
+  }
+  .hero__line strong { color: var(--cream); font-weight: 400; }
+
+  /* ============================ ABOUT ============================ */
+  .about {
+    padding-block: var(--rhythm);
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(2rem, 6vw, 7rem);
+    align-items: start;
+  }
+  .about__head {
+    font-size: clamp(1.75rem, 3.5vw, 2.75rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    max-width: 14ch;
+  }
+  .about__head .serif { font-weight: 400; letter-spacing: 0; }
+  .about__col .label { margin-bottom: clamp(2rem, 5vh, 3.5rem); }
+
+  /* ============================ PHILOSOPHY (statement woven over the clip) ============================ */
+  .philosophy {
+    position: relative;
+    min-height: 100svh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-block: clamp(4rem, 9vh, 7rem);
+    padding-inline: 0;
+    isolation: isolate;
+  }
+  /* the clip is the full-bleed backdrop, not a card */
+  .philosophy__bg { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+  .philosophy__bg .vslot { position: absolute; inset: 0; background: #000; }
+  .philosophy__bg .vslot__v { filter: brightness(0.96) saturate(1.04); }
+  /* scrim: a dark pool under the words, with the clip fading into the page black top + bottom so there is no band edge */
+  .philosophy__scrim {
+    position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background:
+      radial-gradient(118% 80% at 50% 50%, rgba(0,0,0,0.84), rgba(0,0,0,0.46) 54%, rgba(0,0,0,0.2) 100%),
+      linear-gradient(180deg, #000 0%, rgba(0,0,0,0.3) 15%, rgba(0,0,0,0.1) 50%, rgba(0,0,0,0.34) 85%, #000 100%);
+  }
+  .philosophy__inner {
+    position: relative; z-index: 2;
+    width: 100%;
+    padding-inline: var(--margin);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: clamp(1.5rem, 3.5vh, 2.5rem);
+  }
+  .philosophy__mark {
+    color: var(--accent);
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-size: clamp(2.5rem, 5.5vw, 4rem);
+    line-height: 1;
+  }
+  .philosophy__intro {
+    font-size: clamp(0.95rem, 1.15vw, 1.0625rem);
+    font-weight: 300;
+    line-height: 1.65;
+    color: var(--cream);
+    opacity: 0.82;
+    max-width: 48ch;
+    text-shadow: 0 1px 26px rgba(0, 0, 0, 0.7);
+  }
+  .philosophy__quote {
+    font-size: clamp(2.1rem, 5.4vw, 4.2rem);
+    line-height: 1.1;
+    letter-spacing: -0.005em;
+    color: var(--cream);
+    max-width: 18ch;
+    margin: 0;
+    text-shadow: 0 2px 36px rgba(0, 0, 0, 0.62);
+  }
+  .philosophy__close {
+    font-size: clamp(1.0625rem, 1.5vw, 1.35rem);
+    font-weight: 300;
+    line-height: 1.55;
+    color: var(--cream);
+    opacity: 0.8;
+    max-width: 40ch;
+    text-shadow: 0 1px 26px rgba(0, 0, 0, 0.7);
+  }
+  .philosophy__close strong { color: var(--cream); opacity: 1; font-weight: 400; }
+
+  /* ============================ VIDEO SLOTS (v3) ============================ */
+  /* real, swappable <video> slots. tasteful dark placeholder drifts until a
+     CloudFront src is pasted in. no new accent: atmosphere is cream on black. */
+  .hero { position: relative; }
+  .hero__topbar { z-index: 4; }
+  .hero__wordmark, .hero__foot { position: relative; z-index: 2; }
+
+  .vslot { position: relative; overflow: hidden; background: #050504; isolation: isolate; }
+  .vslot__ph {
+    position: absolute; inset: 0; z-index: 0;
+    background:
+      radial-gradient(130% 120% at 18% 14%, rgba(225, 224, 204, 0.06), transparent 58%),
+      radial-gradient(120% 120% at 86% 90%, rgba(225, 224, 204, 0.04), transparent 55%),
+      linear-gradient(180deg, #0c0c0b, #050504);
+    background-size: 180% 180%, 200% 200%, 100% 100%;
+    animation: vph 24s ease-in-out infinite alternate;
+  }
+  @keyframes vph {
+    from { background-position: 0% 0%, 100% 100%, 0 0; }
+    to   { background-position: 38% 26%, 64% 56%, 0 0; }
+  }
+  .vslot__ph::after {
+    content: ""; position: absolute; inset: 0; opacity: 0.5; mix-blend-mode: screen;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .vslot__v { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; z-index: 1; pointer-events: none; }
+  .vslot__tag {
+    position: absolute; left: 1rem; bottom: 0.9rem; z-index: 3;
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    font-size: 0.7rem; font-weight: 300; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--ink-under);
+    white-space: nowrap;
+  }
+  .vslot__tag::before {
+    content: ""; width: 16px; height: 9px; border-radius: 2px;
+    background: repeating-linear-gradient(45deg, rgba(225,224,204,0.32) 0 3px, transparent 3px 6px);
+  }
+
+  /* reveal: fade up and unmask with the system's heavy easing (.enter handles
+     opacity + the transition; we add a touch of scale so it settles, not pops) */
+  .vslot.enter { transform: translateY(26px) scale(0.985); }
+  .vslot.enter.in { transform: none; }
+
+  /* SLOT A — hero atmosphere, beside the wordmark, dimmed and left-faded into
+     black so the type always wins. never a hard card edge up here. */
+  .hero__media {
+    position: absolute; z-index: 0; inset: 0;
+    border-radius: 0;
+  }
+  .hero__media .vslot__v { filter: brightness(0.92) saturate(0.96); }
+  /* full-bleed cinematic hero: the type sits ON the clip. heavy, asymmetric
+     scrim keeps the wordmark and the lower-left copy legible and the black
+     dominant, while the sky stays visible top-right where there is no text. */
+  .hero__media::after {
+    content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none;
+    background:
+      radial-gradient(86% 78% at 30% 62%, rgba(0,0,0,0.62), rgba(0,0,0,0.16) 62%, transparent 82%),
+      linear-gradient(90deg, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.56) 28%, rgba(0,0,0,0.22) 62%, rgba(0,0,0,0.42) 100%),
+      linear-gradient(0deg, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.28) 45%, rgba(0,0,0,0.52) 100%);
+  }
+  .hero__media .vslot__ph { filter: brightness(0.8); }
+  .hero__media .vslot__tag { display: none; } /* the hero clip is wordless atmosphere */
+
+  /* SLOT B — ambient reveal card in the About area, below the approach text */
+  .about-media {
+    grid-column: 1 / -1;
+    margin-top: clamp(3rem, 7vh, 5.5rem);
+    aspect-ratio: 16 / 7;
+    border-radius: 16px;
+    border: 1px solid var(--hair);
+    box-shadow: inset 0 1px 0 rgba(225, 224, 204, 0.06);
+  }
+
+  /* SLOT C — slim ambient band in the breathing room after the movements.
+     kept well clear of the boiling-water footnote, which stays alone. */
+  .band-media-wrap { padding-block: clamp(2rem, 5vh, 4rem) 0; }
+  .band-media {
+    aspect-ratio: 32 / 7;
+    border-radius: 16px;
+    border: 1px solid var(--hair);
+    box-shadow: inset 0 1px 0 rgba(225, 224, 204, 0.06);
+  }
+
+  /* SLOT D — slim closing band in the contact area, kept dim so the email stays the hero */
+  .hello-media {
+    margin-top: clamp(3rem, 8vh, 5.5rem);
+    aspect-ratio: 30 / 8;
+    border-radius: 16px;
+    border: 1px solid var(--hair);
+    box-shadow: inset 0 1px 0 rgba(225, 224, 204, 0.06);
+  }
+
+  :root[data-motion="off"] .vslot__ph { animation: none; }
+
+  @media (max-width: 860px) {
+    .about { grid-template-columns: 1fr; }
+    .about__col .label { margin-bottom: 1.25rem; }
+    .hero__foot { flex-direction: column; align-items: flex-start; }
+    .scrollcue { align-self: flex-start; }
+    /* hero clip drops below the CTA on small screens (scrubbing is unreliable
+       on touch; behavior falls back to a muted loop or the poster) */
+    .hero__media {
+      position: absolute; z-index: 0; inset: 0;
+      width: auto; margin-top: 0; aspect-ratio: auto; border-radius: 0;
+    }
+    .about-media { aspect-ratio: 16 / 9; }
+    .band-media { aspect-ratio: 16 / 8; }
+    .hello-media { aspect-ratio: 16 / 9; }
+  }
+@media (prefers-reduced-motion: reduce) {
+  .vslot__ph { animation: none; }
+}
+</style>
+</head>
+<body>
+  <div class="ambience"></div>
+
+  <main>
+    <!-- ============================ HERO ============================ -->
+    <header class="hero">
+      <div class="hero__topbar">
+        <a class="navlink fade-up" href="work.html" style="--d: .3s; margin-left: auto">Selected work <span class="arrow" aria-hidden="true">&#8594;</span></a>
+      </div>
+
+      <div class="hero__wordmark">
+        <h1 class="wordmark"><span class="mask"><span class="rise">Anan<span class="star">&#42;</span></span></span></h1>
+      </div>
+
+      <div class="hero__foot">
+        <p class="hero__line fade-up" style="--d: .55s">
+          From Kashmir. I run growth for <strong>studios and operators stuck inside their own business</strong>. I never planned to. It kept happening.
+        </p>
+        <a class="cta fade-up" href="#hello" style="--d: .7s">
+          Start a conversation
+          <span class="cta__arrow" aria-hidden="true">&#8594;</span>
+        </a>
+        <span class="scrollcue fade-up" style="--d: .85s">Scroll &#8595;</span>
+      </div>
+
+      <!-- SLOT A — hero atmosphere, scrubs on scroll (degrades to muted loop / poster on touch or non-scrub clips) -->
+      <div class="vslot hero__media vslot--hero enter" data-scrub="off">
+        <div class="vslot__ph" aria-hidden="true"></div>
+        <video class="vslot__v" muted playsinline preload="auto" poster="">
+          <!-- swap this URL: a continuous-motion atmospheric clip. add a matching dark poster="..." too. -->
+          <source src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260511_131941_d136af49-e243-493a-be14-6ff3f24e09e6.mp4" type="video/mp4" />
+        </video>
+      </div>
+    </header>
+
+    <!-- ============================ ABOUT ============================ -->
+    <section class="about">
+      <div class="about__col">
+        <p class="label enter">My approach</p>
+        <h2 class="about__head enter">Operator thinking for people stuck <span class="serif">inside</span> their own business.</h2>
+      </div>
+      <div class="about__col">
+        <p class="read" data-read>
+          I bring the approach the moment I see the problem. Most of the job is paying attention. The brief is what someone wrote down. The real problem sits underneath, and that is what I go looking for.
+        </p>
+      </div>
+
+      <!-- SLOT B — ambient reveal clip, About area (atmospheric material, no literal subject) -->
+      <div class="vslot about-media enter">
+        <div class="vslot__ph" aria-hidden="true"></div>
+        <video class="vslot__v" muted loop playsinline preload="none" poster="">
+          <!-- swap this URL: atmospheric material only, never stock B-roll. add a matching dark poster="..." -->
+          <source src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260314_131748_f2ca2a28-fed7-44c8-b9a9-bd9acdd5ec31.mp4" type="video/mp4" />
+        </video>
+      </div>
+    </section>
+
+    <!-- ====================== THREE MOVEMENTS ======================= -->
+    <section class="movements">
+      <p class="label enter">What the work is</p>
+
+      <div class="movement enter">
+        <span class="movement__num">01</span>
+        <h3 class="movement__title">Read the <span class="serif">business</span></h3>
+        <div>
+          <p class="movement__body">Before anything moves, I find the real problem under the brief. <strong>Where the demand actually comes from, what the positioning is hiding, what the numbers are quietly saying.</strong> The frame is the whole job.</p>
+          <div class="movement__owns">
+            <span class="owns__item">Brand and positioning</span>
+            <span class="owns__item">Reading the field</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="movement enter">
+        <span class="movement__num">02</span>
+        <h3 class="movement__title">Build the <span class="serif">system</span></h3>
+        <div>
+          <p class="movement__body">Then I build the engine that makes growth repeatable instead of lucky. <strong>Demand that compounds, a content engine that earns links, sales enablement that closes, a pipeline that does not leak.</strong></p>
+          <div class="movement__owns">
+            <span class="owns__item">Demand gen</span>
+            <span class="owns__item">Content engine</span>
+            <span class="owns__item">Sales enablement</span>
+            <span class="owns__item">Pipeline and ops</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="movement enter">
+        <span class="movement__num">03</span>
+        <h3 class="movement__title">Hand it <span class="serif">over</span></h3>
+        <div>
+          <p class="movement__body">The job is done when it runs without me. <strong>I leave the system, the playbook, and the person who owns it next.</strong> Not a dependency. A capability you keep.</p>
+          <div class="movement__owns">
+            <span class="owns__item">The strategic bit</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ PHILOSOPHY (statement woven over the clip) ============================ -->
+    <section class="philosophy">
+      <div class="philosophy__bg">
+        <div class="vslot">
+          <div class="vslot__ph" aria-hidden="true"></div>
+          <video class="vslot__v" muted loop playsinline preload="none" poster="">
+            <!-- swap this URL: a slim atmospheric clip, no literal subject. add a matching dark poster="..." -->
+            <source src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260402_054547_9875cfc5-155a-4229-8ec8-b7ba7125cbf8.mp4" type="video/mp4" />
+          </video>
+        </div>
+      </div>
+      <div class="philosophy__scrim" aria-hidden="true"></div>
+      <div class="philosophy__inner enter">
+        <span class="philosophy__mark" aria-hidden="true">&#42;</span>
+        <p class="philosophy__intro">I firmly believe perfect systems lead to dead ends and orthodox ones prevail. It's not a thought, but it has originated personally from this line which I heard.</p>
+        <p class="philosophy__quote serif">The same boiling water that makes egg turn hard will make a potato soft.</p>
+        <p class="philosophy__close">So you need to <strong>dictate your environment</strong>, and don't let environment dictate you.</p>
+      </div>
+    </section>
+
+    <!-- ========================== SAY HELLO ========================= -->
+    <section class="hello" id="hello">
+      <h2 class="hello__head enter">Tell me what you are <span class="serif">working on</span>.</h2>
+
+      <a class="hello__email" href="mailto:anan1140302@gmail.com">anan1140302@gmail.com</a>
+
+      <div class="hello__lines pulse">
+        <p class="hello__op enter">Tell me what you are working on, what is stuck, what you have tried. Three sentences is plenty.</p>
+        <p class="hello__trust enter">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span>I read every email. You will hear back inside 48 hours, or an honest no.</span>
+        </p>
+      </div>
+
+      <!-- SLOT D — slim closing atmosphere, contact area -->
+      <div class="vslot hello-media enter">
+        <div class="vslot__ph" aria-hidden="true"></div>
+        <video class="vslot__v" muted loop playsinline preload="none" poster="">
+          <!-- swap this URL: a slim atmospheric clip, no literal subject. add a matching dark poster="..." -->
+          <source src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260405_171521_25968ba2-b594-4b32-aab7-f6b69398a6fa.mp4" type="video/mp4" />
+        </video>
+      </div>
+    </section>
+
+    <footer>
+      <span class="label">Anan<span style="color: var(--accent)">&#42;</span></span>
+      <a class="navlink" href="work.html">Selected work <span class="arrow" aria-hidden="true">&#8594;</span></a>
+      <span class="label">From Kashmir</span>
+    </footer>
+  </main>
+
+  <div class="noise-overlay"></div>
+  <script>
+/* ============================================================
+   ANAN — shared motion
+   Reveals, never performs. Tied to scroll or load, never autoplay
+   (the marquee is the one blessed exception, handled in CSS).
+   ============================================================ */
+(function () {
+  var root = document.documentElement;
+
+  // restore motion prefs
+  try {
+    var saved = JSON.parse(localStorage.getItem('anan_motion') || '{}');
+    if (saved.motion === 'off') root.setAttribute('data-motion', 'off');
+    if (saved.scale) root.style.setProperty('--motion-scale', String(saved.scale));
+  } catch (e) {}
+
+  // ---- load orchestration ----
+  // Add synchronously so the reveal never depends on rAF (throttled in
+  // background/offscreen frames). The CSS animations run from page load.
+  function play() { document.body.classList.add('play'); }
+  play();
+  window.addEventListener('load', play);
+  setTimeout(play, 400);
+
+  // hard-settle to the visible resting state after the reveal window, so a
+  // frozen animation clock can never leave content blank.
+  var sc = parseFloat(getComputedStyle(root).getPropertyValue('--motion-scale')) || 1;
+  setTimeout(function () { document.body.classList.add('settled'); }, 3000 * sc);
+
+  // ---- split reading blocks into words ----
+  var readBlocks = [].slice.call(document.querySelectorAll('[data-read]'));
+  readBlocks.forEach(function (block) {
+    var text = block.textContent.replace(/\s+/g, ' ').trim();
+    var words = text.split(' ');
+    block.innerHTML = words.map(function (w) { return '<span class="w">' + w + '</span>'; }).join(' ');
+    block._words = [].slice.call(block.querySelectorAll('.w'));
+  });
+
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+  function paintReads() {
+    var vh = window.innerHeight;
+    var off = root.getAttribute('data-motion') === 'off';
+    readBlocks.forEach(function (block) {
+      var words = block._words; if (!words.length) return;
+      if (off) { words.forEach(function (w) { w.style.color = 'var(--cream)'; }); return; }
+      var r = block.getBoundingClientRect();
+      // progress: 0 when block top at 82% vh, 1 when it reaches 34% vh
+      var startY = vh * 0.82, endY = vh * 0.34;
+      var p = clamp((startY - r.top) / (startY - endY), 0, 1);
+      var n = words.length, lead = 4; // words in the brightening gradient
+      var head = p * (n + lead);
+      for (var i = 0; i < n; i++) {
+        var local = clamp(head - i, 0, 1);
+        var op = lerp(0.26, 1.0, local);
+        words[i].style.color = 'rgba(225, 224, 204, ' + op.toFixed(3) + ')';
+      }
+    });
+  }
+
+  // ---- enter reveals ----
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.18, rootMargin: '0px 0px -8% 0px' });
+  [].slice.call(document.querySelectorAll('.enter')).forEach(function (el) { io.observe(el); });
+
+  // pages can register extra scroll work (e.g. sticky-stack scaling)
+  window.__ananScroll = window.__ananScroll || [];
+  function tick() {
+    paintReads();
+    for (var i = 0; i < window.__ananScroll.length; i++) {
+      try { window.__ananScroll[i](); } catch (e) {}
+    }
+  }
+  // paint directly on scroll (rAF is throttled in offscreen frames)
+  window.addEventListener('scroll', tick, { passive: true });
+  window.addEventListener('resize', tick);
+  tick();
+
+  // ====================================================================
+  // AMBIENT WEIGHT — the page is a calm, heavy object responding to you.
+  // Cursor parallax (depth behind glass), an autonomous slow drift so the
+  // ambience breathes with no cursor, and a gentle magnetic pull on the CTA
+  // and the email. All tiny, all heavily eased. Never fidgets.
+  // ====================================================================
+  var reduceMM = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var pointer = { x: 0.5, y: 0.5, px: -9999, py: -9999, active: false };
+  window.addEventListener('pointermove', function (e) {
+    pointer.px = e.clientX; pointer.py = e.clientY;
+    pointer.x = e.clientX / window.innerWidth;
+    pointer.y = e.clientY / window.innerHeight;
+    pointer.active = true;
+  }, { passive: true });
+  window.addEventListener('pointerleave', function () { pointer.active = false; });
+  window.addEventListener('blur', function () { pointer.active = false; });
+
+  var wordmark = document.querySelector('.hero__wordmark');
+  var ambience = document.querySelector('.ambience');
+  var magnets = [].slice.call(document.querySelectorAll('.cta, .hello__email'));
+  var magState = magnets.map(function () { return { x: 0, y: 0 }; });
+  var ps = { wx: 0, wy: 0, ax: 0, ay: 0 };
+
+  function ambientFrame(now) {
+    var off = root.getAttribute('data-motion') === 'off' || reduceMM.matches;
+    if (off) {
+      if (wordmark) wordmark.style.transform = '';
+      if (ambience) ambience.style.transform = '';
+      for (var k = 0; k < magnets.length; k++) { magnets[k].style.transform = ''; magState[k].x = 0; magState[k].y = 0; }
+      requestAnimationFrame(ambientFrame);
+      return;
+    }
+    var cx = (pointer.x - 0.5) * 2, cy = (pointer.y - 0.5) * 2;
+    var t = now / 1000;
+    var driftx = Math.sin(t * 0.17) * 10, drifty = Math.cos(t * 0.12) * 8;
+    var wtx = -cx * 7, wty = -cy * 5;
+    var atx = -cx * 15 + driftx, aty = -cy * 11 + drifty;
+    ps.wx += (wtx - ps.wx) * 0.06; ps.wy += (wty - ps.wy) * 0.06;
+    ps.ax += (atx - ps.ax) * 0.05; ps.ay += (aty - ps.ay) * 0.05;
+    if (wordmark) wordmark.style.transform = 'translate3d(' + ps.wx.toFixed(2) + 'px,' + ps.wy.toFixed(2) + 'px,0)';
+    if (ambience) ambience.style.transform = 'translate3d(' + ps.ax.toFixed(2) + 'px,' + ps.ay.toFixed(2) + 'px,0)';
+
+    // magnetic pull only takes over once the load reveal has settled, so it
+    // never fights the CTA's fade-up animation.
+    var settled = document.body.classList.contains('settled');
+    for (var i = 0; i < magnets.length; i++) {
+      var el = magnets[i], st = magState[i];
+      var tx = 0, ty = 0;
+      if (settled) {
+        var r = el.getBoundingClientRect();
+        var dx = pointer.px - (r.left + r.width / 2), dy = pointer.py - (r.top + r.height / 2);
+        var dist = Math.hypot(dx, dy), radius = Math.max(r.width, 230);
+        if (pointer.active && dist < radius) {
+          var pull = (1 - dist / radius) * 0.3, cap = 11;
+          tx = Math.max(-cap, Math.min(cap, dx * pull));
+          ty = Math.max(-cap, Math.min(cap, dy * pull));
+        }
+        st.x += (tx - st.x) * 0.12; st.y += (ty - st.y) * 0.12;
+        el.style.transform = 'translate3d(' + st.x.toFixed(2) + 'px,' + st.y.toFixed(2) + 'px,0)';
+      }
+    }
+    requestAnimationFrame(ambientFrame);
+  }
+  requestAnimationFrame(ambientFrame);
+
+  // expose for the tweaks island
+  window.__ananMotionOn = function () { return root.getAttribute('data-motion') !== 'off'; };
+  window.__ananSetMotion = function (on) {
+    if (on) root.removeAttribute('data-motion'); else root.setAttribute('data-motion', 'off');
+    tick();
+    persist();
+  };
+  window.__ananSetScale = function (scale) {
+    root.style.setProperty('--motion-scale', String(scale));
+    persist();
+  };
+  function persist() {
+    try {
+      localStorage.setItem('anan_motion', JSON.stringify({
+        motion: root.getAttribute('data-motion') === 'off' ? 'off' : 'on',
+        scale: parseFloat(root.style.getPropertyValue('--motion-scale')) || 1
+      }));
+    } catch (e) {}
+  }
+})();
+
+</script>
+  <script>
+/* ============================================================
+   ANAN — video (v3, homepage only)
+   Real, swappable <video> slots. Reveal-on-scroll + play/pause
+   for the ambient clips; scroll-scrubbed timeline for the hero,
+   with graceful fallback when the clip is not scrub-friendly,
+   on touch, or under reduced-motion. Empty slots show the dark
+   placeholder and never autoplay nothing.
+   ============================================================ */
+(function () {
+  var root = document.documentElement;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var isTouch = window.matchMedia('(hover: none), (pointer: coarse)').matches;
+
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function motionOff() { return root.getAttribute('data-motion') === 'off'; }
+
+  // a slot only has a real clip once Anan uncomments a <source> (or sets src)
+  function hasSource(v) {
+    if (!v) return false;
+    if (v.getAttribute('src')) return true;
+    var s = v.querySelector('source');
+    return !!(s && s.getAttribute('src'));
+  }
+  function tryPlay(v) {
+    if (!v) return;
+    if (v.preload === 'none') v.preload = 'metadata';
+    var p = v.play();
+    if (p && p.catch) p.catch(function () {});
+  }
+
+  var slots = [].slice.call(document.querySelectorAll('.vslot'));
+
+  // harden every clip: no native chrome, no PiP/remote/download affordances
+  slots.forEach(function (s) {
+    var v = s.querySelector('video');
+    if (!v) return;
+    v.controls = false;
+    v.disablePictureInPicture = true;
+    try { v.setAttribute('controlslist', 'nodownload nofullscreen noremoteplayback'); } catch (e) {}
+  });
+
+  // ---- reveal + play/pause on view (every slot except the scrubbing hero) ----
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      var slot = e.target;
+      var v = slot.querySelector('video');
+      var scrub = slot.hasAttribute('data-scrub') && slot.getAttribute('data-scrub') !== 'off' && !isTouch && !reduce.matches;
+      if (e.isIntersecting) {
+        slot.classList.add('in');
+        if (v && hasSource(v) && !scrub && !reduce.matches && !motionOff() && !v.ended) tryPlay(v);
+      } else if (v && !v.paused && !slot.classList.contains('vslot--hero')) {
+        v.pause(); // the hero clip keeps looping even when scrolled off-screen
+      }
+    });
+  }, { threshold: 0.22, rootMargin: '0px 0px -8% 0px' });
+  slots.forEach(function (s) { io.observe(s); });
+
+  // ====================================================================
+  // HERO SCRUB — scrolling the hero scrubs the clip like a timeline.
+  // The single showpiece. Smooth (eased, not 1:1) and degrades gracefully.
+  // ====================================================================
+  var heroSlot = document.querySelector('.vslot--hero');
+  var hero = document.querySelector('.hero');
+  var heroV = heroSlot && heroSlot.querySelector('video');
+
+  var scrub = { ready: false, dur: 0, cur: 0, raf: 0 };
+
+  function heroFallbackLoop() {
+    scrub.ready = false;
+    if (heroSlot) heroSlot.setAttribute('data-scrub', 'off');
+    if (heroV && hasSource(heroV) && !reduce.matches && !motionOff() && !heroV.ended) {
+      // play once, then rest on the final frame (no loop)
+      heroV.loop = false; heroV.muted = true; tryPlay(heroV);
+    }
+  }
+
+  function heroProgress() {
+    var r = hero.getBoundingClientRect();
+    // 0 when the hero top is at the viewport top, 1 once it has scrolled a full
+    // hero-height past. Mapping over the hero's own height keeps it smooth.
+    var span = Math.max(1, r.height);
+    return clamp(-r.top / span, 0, 1);
+  }
+
+  function scrubLoop() {
+    if (!scrub.ready) return;
+    if (reduce.matches || motionOff() || isTouch) { return; }
+    var target = heroProgress() * scrub.dur;
+    scrub.cur += (target - scrub.cur) * 0.12; // ease toward target, no stutter
+    if (Math.abs(target - scrub.cur) > 0.004) {
+      try { heroV.currentTime = scrub.cur; } catch (e) {}
+    }
+    scrub.raf = requestAnimationFrame(scrubLoop);
+  }
+
+  function enableHeroScrub() {
+    // bail to loop/poster on touch, reduced-motion, opt-out, or no clip yet
+    if (!heroV || !hero) return;
+    if (isTouch || reduce.matches || heroSlot.getAttribute('data-scrub') === 'off') {
+      if (hasSource(heroV)) heroFallbackLoop();
+      return;
+    }
+    if (!hasSource(heroV)) return; // empty slot: placeholder only, nothing to scrub
+
+    heroV.removeAttribute('loop');
+    heroV.muted = true;
+    heroV.preload = 'auto';
+    heroV.pause();
+    heroV.addEventListener('loadedmetadata', function () {
+      scrub.dur = heroV.duration;
+      if (!isFinite(scrub.dur) || scrub.dur < 0.4) { heroFallbackLoop(); return; }
+      scrub.ready = true;
+      cancelAnimationFrame(scrub.raf);
+      scrubLoop();
+    });
+    // if metadata never resolves (bad/again-non-scrub clip), don't hang silently
+    setTimeout(function () { if (!scrub.ready && hasSource(heroV)) heroFallbackLoop(); }, 6000);
+
+    window.addEventListener('scroll', function () {
+      if (scrub.ready && !scrub.raf) { scrub.raf = requestAnimationFrame(scrubLoop); }
+    }, { passive: true });
+    // keep the eased follow ticking so currentTime catches up after a scroll stops
+    (function pump() { if (scrub.ready) scrubLoop(); requestAnimationFrame(pump); })();
+  }
+
+  enableHeroScrub();
+
+  // re-evaluate fallbacks if the user flips reduced-motion live
+  reduce.addEventListener && reduce.addEventListener('change', function () {
+    if (reduce.matches && heroV && hasSource(heroV)) heroFallbackLoop();
+  });
+})();
+
+</script>
+</body>
+</html>

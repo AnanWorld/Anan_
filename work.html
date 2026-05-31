@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Anan — Selected work</title>
+<meta name="description" content="Selected work from Anan — taken end to end. Three places it showed up; the names that should stay quiet, stay quiet. The proof is in how it was run." />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23000000'/><text x='13' y='17' font-family='Arial' font-weight='800' font-size='22' fill='%23E1E0CC' text-anchor='middle' dominant-baseline='central'>A</text><text x='24' y='10' font-size='12' fill='%23C15F3C' text-anchor='middle' dominant-baseline='central'>*</text></svg>" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet" />
+<style>
+/* ============================================================
+   ANAN — shared design system
+   Almarai operates. Instrument Serif italic confides.
+   Black dominates. Cream is the voice. Terracotta is the spice.
+   ============================================================ */
+
+:root {
+  --black: #000000;
+  --cream: #E1E0CC;
+  --structural: #DEDBC8;
+  --terracotta: #C15F3C;
+  /* the one warm signal. swappable: every accent element reads from --accent.
+     default is terracotta; the Tweaks switcher overrides it live. */
+  --accent: #C15F3C;
+  --ink-under: rgba(225, 224, 204, 0.26); /* underneath / unread */
+  --ink-soft:  rgba(225, 224, 204, 0.46); /* secondary */
+  --hair: rgba(225, 224, 204, 0.13);       /* hairline rules */
+  --margin: clamp(1.5rem, 6vw, 9rem);
+  --rhythm: clamp(8rem, 12vw, 16rem);
+  --ease: cubic-bezier(.16, 1, .3, 1);
+  /* heavier reveal curve: more inertia, weight settling at the end of the curve */
+  --ease-rev: cubic-bezier(.19, 1, .22, 1);
+  --motion-scale: 1;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  background: var(--black);
+  color: var(--cream);
+  font-family: 'Almarai', sans-serif;
+  font-weight: 400;
+  line-height: 1.55;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection { background: var(--accent); color: #000; }
+
+.serif {
+  font-family: 'Instrument Serif', serif;
+  font-style: italic;
+  font-weight: 400;
+}
+
+/* ---------- noise grain, always on, barely seen ---------- */
+.noise-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  pointer-events: none;
+  opacity: 0.045;
+  mix-blend-mode: screen;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* a slow warm vignette breathing under the black — depth, no gray boxes.
+   over-sized (negative inset) so the motion drift never reveals a black edge.
+   the top glow follows --accent so a cold accent gets a cool ambience.
+   transform is driven by JS (parallax + slow autonomous drift);
+   opacity breathes on its own so the black is alive, never flat. */
+.ambience {
+  position: fixed;
+  inset: -14%;
+  z-index: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  background:
+    radial-gradient(120% 90% at 85% -8%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 55%),
+    radial-gradient(90% 70% at 8% 108%, rgba(225, 224, 204, 0.035), transparent 60%);
+  animation: ambience-breathe 26s ease-in-out infinite alternate;
+}
+@keyframes ambience-breathe {
+  from { opacity: 0.78; }
+  to   { opacity: 1; }
+}
+:root[data-motion="off"] .ambience { animation: none; opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .ambience { animation: none; opacity: 1; }
+}
+
+main { position: relative; z-index: 1; }
+
+section { padding-inline: var(--margin); }
+
+.label {
+  font-size: 0.8125rem;
+  font-weight: 300;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+/* ---------- cross-page nav links ---------- */
+.navlink {
+  font-size: 0.8125rem;
+  font-weight: 300;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  text-decoration: none;
+  transition: color .5s var(--ease);
+}
+.navlink:hover { color: var(--cream); }
+.navlink .arrow { display: inline-block; transition: transform .5s var(--ease); }
+.navlink:hover .arrow { transform: translateX(3px); }
+
+/* ====================================================================
+   REVEAL SYSTEM (shared)
+   ==================================================================== */
+.fade-up { opacity: 0; transform: translateY(16px); }
+.play .fade-up {
+  animation: fadeUp calc(1.15s * var(--motion-scale)) var(--ease-rev) forwards;
+  animation-delay: var(--d, 0.5s);
+}
+@keyframes fadeUp { to { opacity: 1; transform: none; } }
+
+.rise { display: block; transform: translateY(115%); }
+.rise--inline { display: inline-block; transform: translateY(115%); }
+.play .rise { animation: rise calc(1.4s * var(--motion-scale)) var(--ease-rev) forwards; }
+@keyframes rise { to { transform: translateY(0); } }
+
+.enter { opacity: 0; transform: translateY(20px); transition: opacity 1.3s var(--ease-rev), transform 1.3s var(--ease-rev); }
+.enter.in { opacity: 1; transform: none; }
+
+/* hard-settle: guarantees the resting (visible) state even if the animation
+   clock never advances (offscreen/background frames freeze CSS animations) */
+.settled .rise, .settled .rise--inline { transform: none !important; }
+.settled .fade-up { opacity: 1 !important; transform: none !important; }
+.settled .enter { opacity: 1 !important; transform: none !important; }
+
+/* ====================================================================
+   CTA pill, liquid glass (jewelry, not wallpaper)
+   ==================================================================== */
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.95rem 1.5rem 0.95rem 1.6rem;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.005em;
+  color: var(--cream);
+  text-decoration: none;
+  white-space: nowrap;
+  background: linear-gradient(180deg, rgba(225,224,204,0.10), rgba(225,224,204,0.03));
+  border: 1px solid rgba(225, 224, 204, 0.16);
+  backdrop-filter: blur(14px) saturate(1.1);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  box-shadow: inset 0 1px 0 rgba(225,224,204,0.16);
+  /* transform is left out of the transition on purpose: the magnetic pull is
+     driven per-frame by JS and a CSS transition here would make it lag. */
+  transition: border-color .6s var(--ease), color .6s var(--ease), background .6s var(--ease);
+  will-change: transform;
+}
+.cta__arrow { transition: transform .6s var(--ease); }
+.cta:hover {
+  border-color: rgba(225, 224, 204, 0.36);
+  background: linear-gradient(180deg, rgba(225,224,204,0.14), rgba(225,224,204,0.05));
+}
+.cta:hover .cta__arrow { transform: translateX(4px); }
+
+.scrollcue {
+  font-size: 0.8125rem;
+  font-weight: 300;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-under);
+  align-self: flex-end;
+}
+
+/* ====================================================================
+   SCROLL-OPACITY READING BLOCKS — "paying attention brightens the page"
+   ==================================================================== */
+.read {
+  font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: -0.005em;
+  max-width: 22ch;
+}
+.read .w {
+  color: var(--ink-under);
+  transition: color .12s linear;
+  will-change: color;
+}
+.read .serif { color: inherit; }
+
+/* ====================================================================
+   MOVEMENTS / OWNERSHIP ROWS (shared by HOME three-movements + WORK what-I-own)
+   ==================================================================== */
+.movements { padding-block: var(--rhythm); }
+.movements > .label { margin-bottom: clamp(3rem, 7vh, 5rem); }
+
+.movement {
+  display: grid;
+  grid-template-columns: clamp(3rem, 6vw, 7rem) minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  align-items: baseline;
+  padding-block: clamp(2.5rem, 5vw, 4rem);
+  border-top: 1px solid var(--hair);
+}
+.movement:last-child { border-bottom: 1px solid var(--hair); }
+
+.movement__num {
+  font-size: 0.8125rem;
+  font-weight: 300;
+  letter-spacing: 0.08em;
+  color: var(--ink-under);
+  padding-top: 0.5rem;
+}
+.movement__title {
+  font-size: clamp(1.9rem, 3.6vw, 3.1rem);
+  font-weight: 700;
+  line-height: 1.0;
+  letter-spacing: -0.03em;
+}
+.movement__title .serif { font-weight: 400; letter-spacing: 0; }
+
+.movement__body {
+  font-size: 1.0625rem;
+  font-weight: 300;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  max-width: 46ch;
+}
+.movement__body strong { color: var(--cream); font-weight: 400; }
+.movement__owns {
+  margin-top: 1.6rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.owns__item {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  color: var(--ink-soft);
+  padding: 0.4rem 0.8rem;
+  border: 1px solid rgba(225, 224, 204, 0.14);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* ====================================================================
+   SAY HELLO (shared CTA section)
+   ==================================================================== */
+.hello {
+  padding-block: var(--rhythm);
+  min-height: 92svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.hello__head {
+  font-size: clamp(1.75rem, 3.5vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  max-width: 18ch;
+}
+.hello__head .serif { font-weight: 400; letter-spacing: 0; }
+
+.hello__email {
+  display: inline-block;
+  margin: clamp(2.5rem, 6vh, 4.5rem) 0 clamp(2.5rem, 5vh, 3.5rem);
+  font-family: 'Instrument Serif', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(2.6rem, 9vw, 8rem);
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  color: var(--cream);
+  text-decoration: none;
+  position: relative;
+}
+.hello__email::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 100%;
+  bottom: 0.08em;
+  height: 2px;
+  background: var(--cream);
+  transition: right .7s var(--ease);
+}
+.hello__email:hover::after { right: 0; }
+
+.hello__lines {
+  display: grid;
+  gap: clamp(1.5rem, 4vw, 3rem);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  max-width: 1100px;
+}
+.hello__op {
+  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+  font-weight: 300;
+  line-height: 1.55;
+  color: var(--cream);
+  max-width: 34ch;
+}
+.hello__trust {
+  font-size: 1.0625rem;
+  font-weight: 300;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  max-width: 34ch;
+  display: flex;
+  gap: 0.7rem;
+  align-items: baseline;
+}
+.live-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--accent);
+  flex: none;
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 50%, transparent);
+}
+.pulse .live-dot { animation: pulse calc(2.6s * var(--motion-scale)) ease-out infinite; }
+@keyframes pulse {
+  0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); }
+  70%  { box-shadow: 0 0 0 9px color-mix(in srgb, var(--accent) 0%, transparent); }
+  100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent); }
+}
+
+footer {
+  padding: clamp(3rem, 8vh, 6rem) var(--margin) clamp(2rem, 5vh, 3rem);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem 2rem;
+  flex-wrap: wrap;
+  border-top: 1px solid rgba(225, 224, 204, 0.1);
+}
+footer .label { color: var(--ink-under); }
+footer .navlink { color: var(--ink-under); }
+footer .navlink:hover { color: var(--cream); }
+
+/* ====================================================================
+   MOTION OFF  +  REDUCED MOTION
+   ==================================================================== */
+:root[data-motion="off"] .rise,
+:root[data-motion="off"] .rise--inline { transform: none; animation: none; }
+:root[data-motion="off"] .fade-up { opacity: 1; transform: none; animation: none; }
+:root[data-motion="off"] .enter { opacity: 1; transform: none; transition: none; }
+:root[data-motion="off"] .pulse .live-dot { animation: none; }
+:root[data-motion="off"] .read .w { color: var(--cream) !important; }
+:root[data-motion="off"] .marquee__track { animation: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rise, .rise--inline { transform: none; }
+  .play .rise { animation: rmFade calc(0.8s * var(--motion-scale)) var(--ease) forwards; }
+  .play .fade-up { animation: rmFade calc(0.8s * var(--motion-scale)) var(--ease) forwards; }
+  @keyframes rmFade { from { opacity: 0; } to { opacity: 1; } }
+  .pulse .live-dot { animation: none; }
+  .marquee__track { animation: none !important; }
+}
+
+/* ====================================================================
+   SHARED RESPONSIVE
+   ==================================================================== */
+@media (max-width: 860px) {
+  .movement { grid-template-columns: 1fr; gap: 1rem; }
+  .movement__num { padding-top: 0; }
+}
+
+</style>
+<style>
+  /* ---------------- WORK-specific ---------------- */
+
+  /* never-blank safety (inlined so it's immune to stylesheet caching) */
+  .settled .rise, .settled .rise--inline { transform: none !important; }
+  .settled .fade-up { opacity: 1 !important; transform: none !important; }
+  .settled .enter { opacity: 1 !important; transform: none !important; }
+
+  /* ============================ TOP BAR ============================ */
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: clamp(1.6rem, 4vh, 2.6rem) var(--margin);
+    gap: 1rem;
+  }
+  .topbar__home {
+    font-size: 1.0625rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--cream);
+    text-decoration: none;
+  }
+  .topbar__home .star { color: var(--accent); font-weight: 400; }
+
+  /* ============================ INTRO ============================ */
+  .work-intro {
+    padding-block: clamp(3rem, 7vh, 6rem) clamp(2rem, 4vh, 3rem);
+  }
+  .work-intro__head {
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    font-weight: 800;
+    line-height: 1.04;
+    letter-spacing: -0.04em;
+    max-width: 18ch;
+  }
+  .work-intro__head .serif { font-weight: 400; letter-spacing: 0; }
+  .work-intro .label { margin-bottom: clamp(1.5rem, 4vh, 2.5rem); }
+  .work-intro__sub {
+    margin-top: clamp(2rem, 5vh, 3rem);
+    font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+    font-weight: 300;
+    line-height: 1.5;
+    color: var(--ink-soft);
+    max-width: 44ch;
+  }
+
+  /* ============================ MARQUEE (texture, never centerpiece) ============================ */
+  .marquee { overflow: hidden; padding-block: clamp(1.5rem, 4vh, 3rem); }
+  .marquee__row { display: flex; width: max-content; }
+  .marquee__row + .marquee__row { margin-top: 0.1em; }
+  .marquee__track {
+    display: flex;
+    align-items: center;
+    width: max-content;
+    animation: marq var(--dur, 64s) linear infinite;
+    will-change: transform;
+  }
+  .marquee__row--rev .marquee__track { animation-direction: reverse; }
+  @keyframes marq { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  .marquee__item {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    font-size: clamp(2rem, 5.5vw, 4.75rem);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+    color: rgba(225, 224, 204, 0.10);
+    padding-right: 0.5em;
+    white-space: nowrap;
+  }
+  .marquee__sep { color: rgba(225, 224, 204, 0.16); font-size: 0.32em; font-weight: 400; vertical-align: middle; }
+
+  /* ============================ CASES — sticky stack ============================ */
+  .cases-label { padding-top: clamp(4rem, 9vh, 7rem); }
+  .cases { position: relative; }
+
+  .case {
+    position: sticky;
+    top: 9vh;
+    min-height: 82svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: var(--black);
+    border-top: 1px solid var(--hair);
+    padding: clamp(3rem, 7vh, 6rem) var(--margin);
+    transform-origin: center top;
+    will-change: transform;
+  }
+  .cases .case:nth-of-type(2) { top: calc(9vh + 14px); }
+  .cases .case:nth-of-type(3) { top: calc(9vh + 28px); }
+  .case__inner { max-width: 60ch; will-change: opacity; }
+
+  .case__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.2rem;
+    align-items: baseline;
+    margin-bottom: clamp(1.5rem, 4vh, 2.5rem);
+  }
+  .case__num { font-size: 0.8125rem; font-weight: 300; letter-spacing: 0.08em; color: var(--ink-under); }
+  .case__tag { font-size: 0.8125rem; font-weight: 300; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); }
+
+  .case__title {
+    font-size: clamp(2.2rem, 5.2vw, 4.5rem);
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -0.038em;
+    max-width: 18ch;
+    padding-bottom: 0.12em;
+  }
+  .case__title .serif { font-weight: 400; letter-spacing: 0; line-height: 1.5; }
+
+  .case__body {
+    margin-top: clamp(2.5rem, 6vh, 3.5rem);
+    font-size: clamp(1.0625rem, 1.35vw, 1.25rem);
+    font-weight: 300;
+    line-height: 1.6;
+    color: var(--ink-soft);
+    max-width: 54ch;
+  }
+  .case__body strong { color: var(--cream); font-weight: 400; }
+
+  .case__owns {
+    margin-top: clamp(1.5rem, 4vh, 2.25rem);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .case__aside {
+    margin-top: clamp(1.25rem, 3vh, 2rem);
+    font-size: 0.9375rem;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--ink-under);
+  }
+
+  /* the redaction: the surface hides the name. the discretion is the proof. */
+  .redact-row { display: flex; align-items: baseline; gap: 0.8rem; margin-bottom: clamp(1.25rem, 3vh, 2rem); }
+  .redact {
+    display: inline-block;
+    position: relative;
+    color: transparent;
+    user-select: none;
+    border-radius: 1px;
+    padding: 0 0.15em;
+    background:
+      repeating-linear-gradient(45deg, rgba(225,224,204,0.55) 0 6px, rgba(225,224,204,0.42) 6px 12px);
+  }
+
+  /* ============================ REDACTED PROOF ARTIFACTS ============================ */
+  /* The artifact proves the claim instead of asserting it. Structure stays visible,
+     the identifying content is blocked. The discretion is itself the proof. Built to
+     read as "proof, redacted" whether full or still awaiting the real screenshot. */
+  .artifact {
+    margin-top: clamp(1.75rem, 4vh, 2.5rem);
+    border: 1px solid var(--hair);
+    border-radius: 9px;
+    background: linear-gradient(180deg, rgba(225,224,204,0.028), rgba(225,224,204,0.006));
+    overflow: hidden;
+  }
+  .artifact + .artifact { margin-top: 0.9rem; }
+  .artifact__cap {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    padding: 0.72rem 1rem;
+    border-bottom: 1px solid var(--hair);
+  }
+  .artifact__name {
+    font-size: 0.72rem; font-weight: 400; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--ink-soft);
+  }
+  .artifact__flag {
+    display: inline-flex; align-items: center; gap: 0.45rem;
+    font-size: 0.64rem; font-weight: 300; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--ink-under);
+  }
+  .artifact__flag::before {
+    content: ""; width: 16px; height: 8px; border-radius: 2px;
+    background: repeating-linear-gradient(45deg, rgba(225,224,204,0.4) 0 3px, transparent 3px 6px);
+  }
+  .artifact__stage { padding: clamp(0.9rem, 2.4vh, 1.3rem) 1rem clamp(1rem, 2.8vh, 1.4rem); }
+
+  /* the redaction bar: kept structure, blocked name */
+  .rbar {
+    display: inline-block;
+    height: 0.66em;
+    vertical-align: -0.04em;
+    border-radius: 2px;
+    background: repeating-linear-gradient(45deg, rgba(225,224,204,0.40) 0 5px, rgba(225,224,204,0.28) 5px 10px);
+  }
+  .rbar.w4 { width: 4em; } .rbar.w5 { width: 5em; } .rbar.w6 { width: 6em; }
+  .rbar.w7 { width: 7em; } .rbar.w8 { width: 8em; } .rbar.w9 { width: 9em; }
+  .rbar.line { display: block; width: 100%; }
+  .rbar.short { display: block; width: 60%; }
+
+  /* ABM sequence (EY): the architecture, and the shape of the opening message */
+  .abm { display: grid; grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr); gap: clamp(1rem, 3vw, 2rem); }
+  .abm__seq { display: flex; flex-direction: column; }
+  .abm__touch {
+    display: grid; grid-template-columns: 1.5rem 1fr; gap: 0.6rem; align-items: baseline;
+    padding: 0.46rem 0; border-top: 1px solid var(--hair);
+  }
+  .abm__touch:first-child { border-top: 0; padding-top: 0; }
+  .abm__n { font-size: 0.68rem; letter-spacing: 0.08em; color: var(--ink-under); font-weight: 300; }
+  .abm__step { font-size: 0.88rem; color: var(--cream); font-weight: 400; line-height: 1.3; }
+  .abm__hint { font-size: 0.74rem; color: var(--ink-under); font-weight: 300; line-height: 1.4; }
+
+  .msg {
+    border: 1px solid var(--hair); border-radius: 7px; background: rgba(0,0,0,0.45);
+    padding: 0.8rem 0.9rem; display: flex; flex-direction: column; gap: 0.6rem;
+  }
+  .msg__head {
+    display: grid; grid-template-columns: auto 1fr; gap: 0.32rem 0.7rem; align-items: baseline;
+    padding-bottom: 0.55rem; border-bottom: 1px solid var(--hair);
+  }
+  .msg__k { font-size: 0.64rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-under); }
+  .msg__lines { display: flex; flex-direction: column; gap: 0.5rem; }
+  .msg__lines p { font-size: 0.82rem; line-height: 1.55; color: var(--ink-soft); font-weight: 300; }
+
+  /* Zoho pipeline (Two Words): the system that does not leak */
+  .pipe { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.4rem; }
+  .pipe__col {
+    border: 1px solid var(--hair); border-radius: 7px; padding: 0.55rem 0.45rem;
+    display: flex; flex-direction: column; gap: 0.45rem; min-width: 0;
+  }
+  .pipe__hd { display: flex; align-items: baseline; justify-content: space-between; gap: 0.3rem; }
+  .pipe__stage { font-size: 0.66rem; letter-spacing: 0.01em; color: var(--cream); font-weight: 400; white-space: nowrap; }
+  .pipe__n { font-size: 0.66rem; color: var(--ink-under); font-variant-numeric: tabular-nums; }
+  .pipe__deal {
+    border: 1px solid var(--hair); border-radius: 4px; padding: 0.38rem 0.4rem;
+    display: flex; flex-direction: column; gap: 0.3rem;
+  }
+  .pipe__deal .rbar { height: 0.5em; width: 100%; }
+  .pipe__deal .rbar + .rbar { width: 68%; }
+
+  /* strategy (Two Words): a redacted doc, headings kept, body blocked */
+  .doc { display: flex; flex-direction: column; gap: 0.55rem; }
+  .doc__h { display: flex; align-items: baseline; gap: 0.5rem; }
+  .doc__h .doc__t { font-size: 0.86rem; color: var(--cream); font-weight: 700; letter-spacing: -0.01em; }
+  .doc__lines { display: flex; flex-direction: column; gap: 0.4rem; }
+  .doc__lines .rbar { height: 0.55em; }
+
+  /* ============================ OUTSIDE VOICE (the quiet slot) ============================ */
+  .voice { padding-block: clamp(5rem, 11vh, 9rem) clamp(2rem, 5vh, 4rem); }
+  .voice__inner { max-width: 46ch; }
+  .voice .label { margin-bottom: clamp(1.5rem, 4vh, 2.25rem); }
+  .voice__q {
+    font-size: clamp(1.25rem, 2.2vw, 1.7rem);
+    font-weight: 300;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    color: var(--cream);
+  }
+  .voice__q .serif { font-weight: 400; }
+  .voice__by {
+    margin-top: clamp(1.25rem, 3vh, 1.75rem);
+    display: flex; align-items: baseline; gap: 0.55rem;
+    font-size: 0.9rem; font-weight: 300; color: var(--ink-soft);
+  }
+  .voice__by .rbar { height: 0.62em; }
+
+  /* split layout: artifact-bearing cases put text left, redacted proof right,
+     so a tall case still fits inside the pinned viewport. */
+  .case__inner--split {
+    max-width: 1180px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: start;
+  }
+  .case__inner--split .case__title { max-width: 15ch; }
+  .case__inner--split .case__body { max-width: 46ch; }
+  .case__proof { display: flex; flex-direction: column; gap: 0.9rem; padding-top: clamp(2rem, 6vh, 4rem); }
+  .case__proof .artifact { margin-top: 0; }
+  @media (max-width: 920px) {
+    .case__inner--split { grid-template-columns: 1fr; gap: 1.5rem; }
+    .case__proof { padding-top: 0.5rem; }
+  }
+
+  /* ============================ FOOTNOTE (work payoff, quiet) ============================ */
+  .work-foot {
+    padding-block: clamp(8rem, 16vh, 14rem) var(--rhythm);
+    display: flex;
+  }
+  .work-foot__inner { margin-left: auto; max-width: 50ch; display: flex; gap: 1rem; align-items: flex-start; }
+  .work-foot__star { color: var(--accent); font-size: 1.1rem; line-height: 1; flex: none; padding-top: 0.3rem; }
+  .work-foot__text { font-size: 0.9375rem; font-weight: 300; line-height: 1.75; color: var(--ink-soft); }
+  .work-foot__text .serif { color: var(--cream); font-size: 1.08em; }
+
+  @media (max-width: 860px) {
+    .case { min-height: 78svh; }
+    .work-intro__head { max-width: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="ambience"></div>
+
+  <main>
+    <!-- ============================ TOP BAR ============================ -->
+    <div class="topbar">
+      <a class="topbar__home navlink" href="index.html" style="color: var(--cream)">Anan<span class="star">&#42;</span></a>
+      <a class="navlink" href="#hello">Say hello <span class="arrow" aria-hidden="true">&#8594;</span></a>
+    </div>
+
+    <!-- ============================ INTRO + MARQUEE ============================ -->
+    <section class="work-intro">
+      <p class="label enter">Selected work</p>
+      <h1 class="work-intro__head enter">I take the whole problem, <span class="serif">end to end</span>.</h1>
+      <p class="work-intro__sub enter">Three places it showed up. The names that should stay quiet, stay quiet. The proof is in how it was run.</p>
+    </section>
+
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee__row">
+        <div class="marquee__track" style="--dur: 70s">
+          <span class="marquee__item">Positioning <span class="marquee__sep">&#42;</span></span>
+          <span class="marquee__item">Demand gen <span class="marquee__sep">&#42;</span></span>
+          <span class="marquee__item">The glossary <span class="marquee__sep">&#42;</span></span>
+          <span class="marquee__item">Sales enablement <span class="marquee__sep">&#42;</span></span>
+          <span class="marquee__item">Pipeline <span class="marquee__sep">&#42;</span></span>
+          <span class="marquee__item">Foresight <span class="marquee__sep">&#42;</span></span>
+          <span class="marquee__item">Positioning <span class="marquee__sep">&#42;</span></span>
+          <span class="marquee__item">Demand gen <span class="marquee__sep">&#42;</span></span>
+          <span class="marquee__item">The glossary <span class="marquee__sep">&#42;</span></span>
+          <span class="marquee__item">Sales enablement <span class="marquee__sep">&#42;</span></span>
+          <span class="marquee__item">Pipeline <span class="marquee__sep">&#42;</span></span>
+          <span class="marquee__item">Foresight <span class="marquee__sep">&#42;</span></span>
+        </div>
+      </div>
+      <div class="marquee__row marquee__row--rev">
+        <div class="marquee__track" style="--dur: 88s">
+          <span class="marquee__item">Content engine <span class="marquee__sep">&#42;</span></span>
+          <span class="marquee__item">Brand voice <span class="marquee__sep">&#42;</span></span>
+          <span class="marquee__item">SEO and AEO <span class="marquee__sep">&#42;</span></span>
+          <span class="marquee__item">ABM <span class="marquee__sep">&#42;</span></span>
+          <span class="marquee__item">Reading the field <span class="marquee__sep">&#42;</span></span>
+          <span class="marquee__item">Operator thinking <span class="marquee__sep">&#42;</span></span>
+          <span class="marquee__item">Content engine <span class="marquee__sep">&#42;</span></span>
+          <span class="marquee__item">Brand voice <span class="marquee__sep">&#42;</span></span>
+          <span class="marquee__item">SEO and AEO <span class="marquee__sep">&#42;</span></span>
+          <span class="marquee__item">ABM <span class="marquee__sep">&#42;</span></span>
+          <span class="marquee__item">Reading the field <span class="marquee__sep">&#42;</span></span>
+          <span class="marquee__item">Operator thinking <span class="marquee__sep">&#42;</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====================== WHAT I OWN (three groupings) ======================= -->
+    <section class="movements">
+      <p class="label enter cases-label" style="padding-top:0">What I own</p>
+
+      <div class="movement enter">
+        <span class="movement__num">01</span>
+        <h2 class="movement__title">I read the <span class="serif">field</span></h2>
+        <div>
+          <p class="movement__body">I find the real problem before the work starts, and I read where a market is going before it gets there. <strong>Positioning, the brand, the thing nobody is saying yet.</strong> Perception is half the job.</p>
+          <div class="movement__owns">
+            <span class="owns__item">Brand and positioning</span>
+            <span class="owns__item">Reading the field</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="movement enter">
+        <span class="movement__num">02</span>
+        <h2 class="movement__title">I run the <span class="serif">engine</span></h2>
+        <div>
+          <p class="movement__body">Then I build and run the machine that makes growth repeatable. <strong>Demand that compounds, content that earns its links, decks that close, a pipeline that does not leak.</strong> All of it, owned, not advised.</p>
+          <div class="movement__owns">
+            <span class="owns__item">Demand gen</span>
+            <span class="owns__item">Content engine</span>
+            <span class="owns__item">SEO and AEO</span>
+            <span class="owns__item">Sales enablement</span>
+            <span class="owns__item">Pipeline and ops</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="movement enter">
+        <span class="movement__num">03</span>
+        <h2 class="movement__title">I hand it <span class="serif">back</span></h2>
+        <div>
+          <p class="movement__body">It is finished when it runs without me. <strong>I leave the system, the playbook, and the person who owns it next.</strong> You keep a capability, not a dependency.</p>
+          <div class="movement__owns">
+            <span class="owns__item">The system</span>
+            <span class="owns__item">The playbook</span>
+            <span class="owns__item">The owner</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ THE WORK — sticky stack ============================ -->
+    <section style="padding-block: 0;">
+      <p class="label enter cases-label">The work</p>
+    </section>
+
+    <div class="cases">
+      <!-- 01 — redacted -->
+      <article class="case">
+        <div class="case__inner case__inner--split">
+          <div class="case__text">
+          <div class="case__meta">
+            <span class="case__num">01</span>
+            <span class="case__tag">Originated &middot; ABM &middot; closed</span>
+          </div>
+          <div class="redact-row">
+            <span class="case__tag">Client</span>
+            <span class="redact">a Fortune 500 firm</span>
+          </div>
+          <h2 class="case__title">A cold list, run quietly into a <span class="serif">Fortune 500</span> signature.</h2>
+          <p class="case__body">I originated the relationship as a client for Two Words, then built the account-based outreach that did the rest. <strong>A cold list, worked down the funnel, 200 to 10 to 1, to a single signature.</strong> I am leaving the name out on purpose. That a relationship this size can be run this quietly is the part worth showing.</p>
+          <p class="case__aside">The discretion is the case study.</p>
+          </div>
+          <div class="case__proof">
+          <div class="artifact">
+            <div class="artifact__cap">
+              <span class="artifact__name">ABM sequence</span>
+              <span class="artifact__flag">Redacted</span>
+            </div>
+            <div class="artifact__stage">
+              <div class="abm">
+                <div class="abm__seq">
+                  <div class="abm__touch"><span class="abm__n">01</span><div><div class="abm__step">Opening</div><div class="abm__hint">name the move under the brief</div></div></div>
+                  <div class="abm__touch"><span class="abm__n">02</span><div><div class="abm__step">Reframe</div><div class="abm__hint">the problem they had not named yet</div></div></div>
+                  <div class="abm__touch"><span class="abm__n">03</span><div><div class="abm__step">Proof</div><div class="abm__hint">one quiet artifact, no deck</div></div></div>
+                  <div class="abm__touch"><span class="abm__n">04</span><div><div class="abm__step">The ask</div><div class="abm__hint">ten minutes, a real reply</div></div></div>
+                </div>
+                <div class="msg">
+                  <div class="msg__head">
+                    <span class="msg__k">To</span><span><span class="rbar w8"></span></span>
+                    <span class="msg__k">Re</span><span><span class="rbar w6"></span></span>
+                  </div>
+                  <div class="msg__lines">
+                    <p>Saw the <span class="rbar w5"></span> you ran. The part worth talking about is the <span class="rbar w6"></span> sitting underneath it.</p>
+                    <p><span class="rbar short"></span></p>
+                    <p>Worth ten minutes? No deck, just the read.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 02 — Two Words -->
+      <article class="case">
+        <div class="case__inner case__inner--split">
+          <div class="case__text">
+          <div class="case__meta">
+            <span class="case__num">02</span>
+            <span class="case__tag">Head of Marketing and Growth</span>
+          </div>
+          <h2 class="case__title">Two Words, the whole function <span class="serif">owned</span>.</h2>
+          <p class="case__body">SEO and AEO, the content engine, the brand voice, the sales decks, the pipeline. Mine. <strong>The glossary was the quiet lever, the most-linked asset on the whole site,</strong> the thing that kept compounding while everything else needed pushing.</p>
+          <div class="case__owns">
+            <span class="owns__item">SEO and AEO</span>
+            <span class="owns__item">Content engine</span>
+            <span class="owns__item">Brand voice</span>
+            <span class="owns__item">Sales decks</span>
+            <span class="owns__item">Pipeline</span>
+            <span class="owns__item">The glossary</span>
+          </div>
+          </div>
+          <div class="case__proof">
+
+          <div class="artifact">
+            <div class="artifact__cap">
+              <span class="artifact__name">Pipeline &middot; Zoho</span>
+              <span class="artifact__flag">Redacted</span>
+            </div>
+            <div class="artifact__stage">
+              <div class="pipe">
+                <div class="pipe__col">
+                  <div class="pipe__hd"><span class="pipe__stage">Inbound</span><span class="pipe__n">12</span></div>
+                  <div class="pipe__deal"><span class="rbar w7"></span><span class="rbar w4"></span></div>
+                  <div class="pipe__deal"><span class="rbar w6"></span><span class="rbar w5"></span></div>
+                </div>
+                <div class="pipe__col">
+                  <div class="pipe__hd"><span class="pipe__stage">Qualified</span><span class="pipe__n">6</span></div>
+                  <div class="pipe__deal"><span class="rbar w6"></span><span class="rbar w4"></span></div>
+                  <div class="pipe__deal"><span class="rbar w5"></span><span class="rbar w5"></span></div>
+                </div>
+                <div class="pipe__col">
+                  <div class="pipe__hd"><span class="pipe__stage">Proposal</span><span class="pipe__n">3</span></div>
+                  <div class="pipe__deal"><span class="rbar w5"></span><span class="rbar w4"></span></div>
+                </div>
+                <div class="pipe__col">
+                  <div class="pipe__hd"><span class="pipe__stage">Won</span><span class="pipe__n">2</span></div>
+                  <div class="pipe__deal"><span class="rbar w6"></span><span class="rbar w4"></span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="artifact">
+            <div class="artifact__cap">
+              <span class="artifact__name">Strategy</span>
+              <span class="artifact__flag">Redacted</span>
+            </div>
+            <div class="artifact__stage">
+              <div class="doc">
+                <div class="doc__h"><span class="doc__t">Where the growth actually comes from</span></div>
+                <div class="doc__lines"><span class="rbar line"></span><span class="rbar short"></span></div>
+                <div class="doc__h"><span class="doc__t">What to stop doing</span></div>
+                <div class="doc__lines"><span class="rbar line"></span></div>
+              </div>
+            </div>
+          </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 03 — Research -->
+      <article class="case">
+        <div class="case__inner">
+          <div class="case__meta">
+            <span class="case__num">03</span>
+            <span class="case__tag">How I read a field</span>
+          </div>
+          <h2 class="case__title">I read fields before they <span class="serif">move</span>.</h2>
+          <p class="case__body">I mapped the podcast landscape about a year before the AI boom reframed what the medium was for, and named the shift while the field was still counting downloads. <strong>Behind it, for range,</strong> epigenetic liquid-biopsy biomarkers, hyperbaric oxygen therapy, technical work on MidJourney, most of it offline now. Not a writing portfolio. Evidence of seeing early.</p>
+          <p class="case__aside">Same artifacts a researcher files. Read as foresight, which is what they are.</p>
+        </div>
+      </article>
+    </div>
+
+    <!-- ============================ OUTSIDE VOICE (the quiet slot) ============================ -->
+    <section class="voice">
+      <div class="voice__inner">
+        <p class="label enter">Said who</p>
+        <p class="voice__q enter">One line from someone who was in the room, when there is one worth printing. Not a wall of them. <span class="serif">One.</span></p>
+        <p class="voice__by enter"><span class="rbar w6"></span><span style="color: var(--ink-under)">&middot;</span><span class="rbar w9"></span></p>
+      </div>
+    </section>
+
+    <!-- ============================ WORK FOOTNOTE ============================ -->
+    <section class="work-foot">
+      <div class="work-foot__inner">
+        <span class="work-foot__star">&#42;</span>
+        <p class="work-foot__text enter"><span class="serif">The surface is what you were told.</span> The work was finding what sat underneath it, and running at that instead.</p>
+      </div>
+    </section>
+
+    <!-- ============================ SAY HELLO ============================ -->
+    <section class="hello" id="hello">
+      <h2 class="hello__head enter">Tell me what you are <span class="serif">working on</span>.</h2>
+
+      <a class="hello__email" href="mailto:anan1140302@gmail.com">anan1140302@gmail.com</a>
+
+      <div class="hello__lines pulse">
+        <p class="hello__op enter">Tell me what you are working on, what is stuck, what you have tried. Three sentences is plenty.</p>
+        <p class="hello__trust enter">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span>I read every email. You will hear back inside 48 hours, or an honest no.</span>
+        </p>
+      </div>
+    </section>
+
+    <footer>
+      <a class="topbar__home" href="index.html">Anan<span class="star" style="color: var(--accent); font-weight:400">&#42;</span></a>
+      <a class="navlink" href="index.html">Home</a>
+      <span class="label">From Kashmir</span>
+    </footer>
+  </main>
+
+  <div class="noise-overlay"></div>
+
+  <script>
+/* ============================================================
+   ANAN — shared motion
+   Reveals, never performs. Tied to scroll or load, never autoplay
+   (the marquee is the one blessed exception, handled in CSS).
+   ============================================================ */
+(function () {
+  var root = document.documentElement;
+
+  // restore motion prefs
+  try {
+    var saved = JSON.parse(localStorage.getItem('anan_motion') || '{}');
+    if (saved.motion === 'off') root.setAttribute('data-motion', 'off');
+    if (saved.scale) root.style.setProperty('--motion-scale', String(saved.scale));
+  } catch (e) {}
+
+  // ---- load orchestration ----
+  // Add synchronously so the reveal never depends on rAF (throttled in
+  // background/offscreen frames). The CSS animations run from page load.
+  function play() { document.body.classList.add('play'); }
+  play();
+  window.addEventListener('load', play);
+  setTimeout(play, 400);
+
+  // hard-settle to the visible resting state after the reveal window, so a
+  // frozen animation clock can never leave content blank.
+  var sc = parseFloat(getComputedStyle(root).getPropertyValue('--motion-scale')) || 1;
+  setTimeout(function () { document.body.classList.add('settled'); }, 3000 * sc);
+
+  // ---- split reading blocks into words ----
+  var readBlocks = [].slice.call(document.querySelectorAll('[data-read]'));
+  readBlocks.forEach(function (block) {
+    var text = block.textContent.replace(/\s+/g, ' ').trim();
+    var words = text.split(' ');
+    block.innerHTML = words.map(function (w) { return '<span class="w">' + w + '</span>'; }).join(' ');
+    block._words = [].slice.call(block.querySelectorAll('.w'));
+  });
+
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+  function paintReads() {
+    var vh = window.innerHeight;
+    var off = root.getAttribute('data-motion') === 'off';
+    readBlocks.forEach(function (block) {
+      var words = block._words; if (!words.length) return;
+      if (off) { words.forEach(function (w) { w.style.color = 'var(--cream)'; }); return; }
+      var r = block.getBoundingClientRect();
+      // progress: 0 when block top at 82% vh, 1 when it reaches 34% vh
+      var startY = vh * 0.82, endY = vh * 0.34;
+      var p = clamp((startY - r.top) / (startY - endY), 0, 1);
+      var n = words.length, lead = 4; // words in the brightening gradient
+      var head = p * (n + lead);
+      for (var i = 0; i < n; i++) {
+        var local = clamp(head - i, 0, 1);
+        var op = lerp(0.26, 1.0, local);
+        words[i].style.color = 'rgba(225, 224, 204, ' + op.toFixed(3) + ')';
+      }
+    });
+  }
+
+  // ---- enter reveals ----
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.18, rootMargin: '0px 0px -8% 0px' });
+  [].slice.call(document.querySelectorAll('.enter')).forEach(function (el) { io.observe(el); });
+
+  // pages can register extra scroll work (e.g. sticky-stack scaling)
+  window.__ananScroll = window.__ananScroll || [];
+  function tick() {
+    paintReads();
+    for (var i = 0; i < window.__ananScroll.length; i++) {
+      try { window.__ananScroll[i](); } catch (e) {}
+    }
+  }
+  // paint directly on scroll (rAF is throttled in offscreen frames)
+  window.addEventListener('scroll', tick, { passive: true });
+  window.addEventListener('resize', tick);
+  tick();
+
+  // ====================================================================
+  // AMBIENT WEIGHT — the page is a calm, heavy object responding to you.
+  // Cursor parallax (depth behind glass), an autonomous slow drift so the
+  // ambience breathes with no cursor, and a gentle magnetic pull on the CTA
+  // and the email. All tiny, all heavily eased. Never fidgets.
+  // ====================================================================
+  var reduceMM = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var pointer = { x: 0.5, y: 0.5, px: -9999, py: -9999, active: false };
+  window.addEventListener('pointermove', function (e) {
+    pointer.px = e.clientX; pointer.py = e.clientY;
+    pointer.x = e.clientX / window.innerWidth;
+    pointer.y = e.clientY / window.innerHeight;
+    pointer.active = true;
+  }, { passive: true });
+  window.addEventListener('pointerleave', function () { pointer.active = false; });
+  window.addEventListener('blur', function () { pointer.active = false; });
+
+  var wordmark = document.querySelector('.hero__wordmark');
+  var ambience = document.querySelector('.ambience');
+  var magnets = [].slice.call(document.querySelectorAll('.cta, .hello__email'));
+  var magState = magnets.map(function () { return { x: 0, y: 0 }; });
+  var ps = { wx: 0, wy: 0, ax: 0, ay: 0 };
+
+  function ambientFrame(now) {
+    var off = root.getAttribute('data-motion') === 'off' || reduceMM.matches;
+    if (off) {
+      if (wordmark) wordmark.style.transform = '';
+      if (ambience) ambience.style.transform = '';
+      for (var k = 0; k < magnets.length; k++) { magnets[k].style.transform = ''; magState[k].x = 0; magState[k].y = 0; }
+      requestAnimationFrame(ambientFrame);
+      return;
+    }
+    var cx = (pointer.x - 0.5) * 2, cy = (pointer.y - 0.5) * 2;
+    var t = now / 1000;
+    var driftx = Math.sin(t * 0.17) * 10, drifty = Math.cos(t * 0.12) * 8;
+    var wtx = -cx * 7, wty = -cy * 5;
+    var atx = -cx * 15 + driftx, aty = -cy * 11 + drifty;
+    ps.wx += (wtx - ps.wx) * 0.06; ps.wy += (wty - ps.wy) * 0.06;
+    ps.ax += (atx - ps.ax) * 0.05; ps.ay += (aty - ps.ay) * 0.05;
+    if (wordmark) wordmark.style.transform = 'translate3d(' + ps.wx.toFixed(2) + 'px,' + ps.wy.toFixed(2) + 'px,0)';
+    if (ambience) ambience.style.transform = 'translate3d(' + ps.ax.toFixed(2) + 'px,' + ps.ay.toFixed(2) + 'px,0)';
+
+    // magnetic pull only takes over once the load reveal has settled, so it
+    // never fights the CTA's fade-up animation.
+    var settled = document.body.classList.contains('settled');
+    for (var i = 0; i < magnets.length; i++) {
+      var el = magnets[i], st = magState[i];
+      var tx = 0, ty = 0;
+      if (settled) {
+        var r = el.getBoundingClientRect();
+        var dx = pointer.px - (r.left + r.width / 2), dy = pointer.py - (r.top + r.height / 2);
+        var dist = Math.hypot(dx, dy), radius = Math.max(r.width, 230);
+        if (pointer.active && dist < radius) {
+          var pull = (1 - dist / radius) * 0.3, cap = 11;
+          tx = Math.max(-cap, Math.min(cap, dx * pull));
+          ty = Math.max(-cap, Math.min(cap, dy * pull));
+        }
+        st.x += (tx - st.x) * 0.12; st.y += (ty - st.y) * 0.12;
+        el.style.transform = 'translate3d(' + st.x.toFixed(2) + 'px,' + st.y.toFixed(2) + 'px,0)';
+      }
+    }
+    requestAnimationFrame(ambientFrame);
+  }
+  requestAnimationFrame(ambientFrame);
+
+  // expose for the tweaks island
+  window.__ananMotionOn = function () { return root.getAttribute('data-motion') !== 'off'; };
+  window.__ananSetMotion = function (on) {
+    if (on) root.removeAttribute('data-motion'); else root.setAttribute('data-motion', 'off');
+    tick();
+    persist();
+  };
+  window.__ananSetScale = function (scale) {
+    root.style.setProperty('--motion-scale', String(scale));
+    persist();
+  };
+  function persist() {
+    try {
+      localStorage.setItem('anan_motion', JSON.stringify({
+        motion: root.getAttribute('data-motion') === 'off' ? 'off' : 'on',
+        scale: parseFloat(root.style.getPropertyValue('--motion-scale')) || 1
+      }));
+    } catch (e) {}
+  }
+})();
+
+</script>
+
+  <!-- ============================ STICKY-STACK ============================ -->
+  <script>
+  (function () {
+    var root = document.documentElement;
+    var cases = [].slice.call(document.querySelectorAll('.case'));
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+    function update() {
+      var off = reduce || root.getAttribute('data-motion') === 'off';
+      var vh = window.innerHeight;
+      for (var i = 0; i < cases.length; i++) {
+        var card = cases[i];
+        var inner = card.querySelector('.case__inner');
+        if (off) { card.style.transform = ''; if (inner) inner.style.opacity = ''; continue; }
+        var pin = vh * 0.09 + i * 14;
+        var r = card.getBoundingClientRect();
+        // settle: 0 when the card sits ~45% vh below its pin, 1 once pinned
+        var prog = clamp(1 - (r.top - pin) / (vh * 0.45), 0, 1);
+        card.style.transform = 'scale(' + (0.975 + prog * 0.025).toFixed(4) + ')';
+        if (inner) inner.style.opacity = (0.55 + prog * 0.45).toFixed(3);
+      }
+    }
+    (window.__ananScroll = window.__ananScroll || []).push(update);
+    update();
+    window.addEventListener('resize', update);
+  })();
+  </script>
+</body>
+</html>
